@@ -110,11 +110,6 @@ namespace SaccFlightAndVehicles
         private void OnDisable()
         {
             ThisCollider.enabled = false;
-            if (SAVControl)
-            {
-                if (InWater && WaterDamageSec > 0)
-                { SAVControl.SetProgramVariable("Health", -1); }//just kill the vehicle if it's underwater and the player gets out
-            }
             InWater = false;
             NumTriggers = 0;
         }
