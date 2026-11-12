@@ -786,7 +786,7 @@ namespace SaccFlightAndVehicles
             foreach (WheelCollider wheel in VehicleWheelColliders)
             {
                 wheel.mass *= RBMass;
-                    JointSpring SusiSpring = wheel.suspensionSpring;
+                JointSpring SusiSpring = wheel.suspensionSpring;
                 SusiSpring.spring *= RBMass;
                 SusiSpring.damper *= RBMass;
                 wheel.suspensionSpring = SusiSpring;
@@ -891,6 +891,7 @@ namespace SaccFlightAndVehicles
         public void SetupGCalcValues()
         {
             NumFUinAvgTime = (int)(GsAveragingTime / Time.fixedDeltaTime);
+            GsAveragingTime = NumFUinAvgTime * Time.fixedDeltaTime;
             FrameGs = new Vector3[NumFUinAvgTime];
             Gs_all = Vector3.zero;
         }
@@ -906,8 +907,7 @@ namespace SaccFlightAndVehicles
                     //G/crash Damage
                     if (GDamageToTake > 0)
                     {
-                        Health -= GDamageToTake * .01f * GDamage;//take damage of GDamage per second per G above MaxGs
-                        GDamageToTake = 0;
+                        Health -= GDamageToTake * DeltaTime * GDamage;//take damage of GDamage per second per G above MaxGs
                     }
                     if (Health <= 0f)
                     {
@@ -920,17 +920,12 @@ namespace SaccFlightAndVehicles
                 {
                     if (GDamageToTake > 0)
                     {
-                        Health -= GDamageToTake * .01f * GDamage;//take damage of GDamage per second per G above MaxGs
-                        GDamageToTake = 0;
+                        Health -= GDamageToTake * DeltaTime * GDamage;//take damage of GDamage per second per G above MaxGs
                     }
                     if (Health <= ExplodeHealth)
                     {
                         NetworkExplode();
                     }
-                }
-                else
-                {
-                    GDamageToTake = 0;
                 }
 
                 if (Floating)
@@ -1691,10 +1686,13 @@ namespace SaccFlightAndVehicles
                 Gs_all += thisFrameGs;
                 FrameGs[GsFrameCheck] = thisFrameGs;
                 GsFrameCheck++;
-                if (GsFrameCheck >= NumFUinAvgTime) { GsFrameCheck = 0; }
-                VertGs = Gs_all.y / NumFUinAvgTime;
-                AllGs = Gs_all.magnitude / NumFUinAvgTime;
-                GDamageToTake += Mathf.Max((AllGs - MaxGs), 0);
+                if (GsFrameCheck >= NumFUinAvgTime)
+                {
+                    AllGs = Gs_all.magnitude / NumFUinAvgTime;
+                    VertGs = Gs_all.y / NumFUinAvgTime;
+                    GDamageToTake = Mathf.Max(AllGs - MaxGs, 0) * GsAveragingTime * 10f;
+                    GsFrameCheck = 0;
+                }
                 LastFrameVel = VehicleVel;
             }
         }

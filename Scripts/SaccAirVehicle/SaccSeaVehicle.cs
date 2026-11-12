@@ -177,7 +177,6 @@ namespace SaccFlightAndVehicles
 
         [System.NonSerializedAttribute][UdonSynced(UdonSyncMode.Linear)] public float EngineOutput = 0f;
         [System.NonSerializedAttribute] public Vector3 CurrentVel = Vector3.zero;
-        [System.NonSerializedAttribute][UdonSynced(UdonSyncMode.Linear)] public float VertGs = 1f;
         [System.NonSerializedAttribute] public bool Occupied = false; //this is true if someone is sitting in pilot seat
         [System.NonSerialized] public int NumPassengers;
 
@@ -547,6 +546,7 @@ namespace SaccFlightAndVehicles
         public void SetupGCalcValues()
         {
             NumFUinAvgTime = (int)(GsAveragingTime / Time.fixedDeltaTime);
+            GsAveragingTime = NumFUinAvgTime * Time.fixedDeltaTime;
             FrameGs = new Vector3[NumFUinAvgTime];
             Gs_all = Vector3.zero;
         }
@@ -561,14 +561,12 @@ namespace SaccFlightAndVehicles
                     if (GDamageToTake > 0)
                     {
                         Health -= GDamageToTake * DeltaTime * GDamage;//take damage of GDamage per second per G above MaxGs
-                        GDamageToTake = 0;
                     }
                     if (Health <= 0f)//vehicle is ded
                     {
                         NetworkExplode();
                     }
                 }
-                else { GDamageToTake = 0; }
 
                 if (Floating)
                 {
@@ -1037,9 +1035,12 @@ namespace SaccFlightAndVehicles
                 Gs_all += thisFrameGs;
                 FrameGs[GsFrameCheck] = thisFrameGs;
                 GsFrameCheck++;
-                if (GsFrameCheck >= NumFUinAvgTime) { GsFrameCheck = 0; }
-                AllGs = Gs_all.magnitude / NumFUinAvgTime;
-                GDamageToTake += Mathf.Max((AllGs - MaxGs), 0);
+                if (GsFrameCheck >= NumFUinAvgTime)
+                {
+                    AllGs = Gs_all.magnitude / NumFUinAvgTime;
+                    GDamageToTake = Mathf.Max(AllGs - MaxGs, 0) * GsAveragingTime * 10f;
+                    GsFrameCheck = 0;
+                }
                 LastFrameVel = VehicleVel;
             }
         }
@@ -1236,7 +1237,6 @@ namespace SaccFlightAndVehicles
             VehicleRigidbody.Sleep();
             AllGs = 0;
             GDamageToTake = 0;
-            VertGs = 0;
             LastFrameVel = Vector3.zero;
         }
         public void SFEXT_L_CoMSet()
@@ -1612,6 +1612,7 @@ namespace SaccFlightAndVehicles
         public void SFEXT_O_TakeOwnership()
         {
             IsOwner = true;
+            GDamageToTake = 0f;
             if (Asleep) { WakeUp(); }
             if (_EngineOn)
             {
@@ -1663,7 +1664,6 @@ namespace SaccFlightAndVehicles
 
             //hopefully prevents explosions when you enter the vehicle
             VehicleRigidbody.velocity = CurrentVel;
-            VertGs = 0;
             AllGs = 0;
             LastFrameVel = CurrentVel;
             if (EngineOnOnEnter && Fuel > 0 && !_PreventEngineToggle)
