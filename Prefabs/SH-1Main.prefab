@@ -44101,6 +44101,8 @@ MonoBehaviour:
   HUDText_Bomb_ammo_TMP: {fileID: 900470553752422745}
   HUDText_Bomb_ammo_TMPUGUI: {fileID: 0}
   NumBomb: 32
+  AmmoRechargeTime: 0
+  RechargeAmmo_Sound: {fileID: 0}
   NumBomb_PerShot: 1
   BombHoldDelay: 0.5
   BombDelay: 0
@@ -44379,6 +44381,9 @@ MonoBehaviour:
   DisallowTaxiRotationWhileStill: 0
   TaxiFullTurningSpeed: 20
   WheelSuspension: 0
+  WheelSuspension_DryingModeSelector: 1
+  WheelSuspension_DryingMultiplier_Lift: 1.2
+  WheelSuspension_DryingMultiplier_Rotation: 2
   Lift: 0.0024
   SidewaysLift: 0.0012
   MaxLift: 10
@@ -51326,6 +51331,8 @@ MonoBehaviour:
   DisallowFireIfWind: 0
   EnableOnSelected: []
   DT_UseToFire: 0
+  AmmoRechargeSpeed: 0
+  AmmoRechargeDelay: 2
   HUDControl: {fileID: 0}
   MaxTargetDistance: 6000
   TargetIndicator: {fileID: 0}
@@ -77517,6 +77524,8 @@ MonoBehaviour:
   use_OnPickupUseDown: 0
   MissileType: 1
   NumAAM: 2
+  AmmoRechargeTime: 0
+  RechargeAmmo_Sound: {fileID: 0}
   NumPreInstatiated: 5
   AAMLockAngle: 15
   AAMLockTime: 1.5
@@ -94439,6 +94448,8 @@ MonoBehaviour:
   DisallowFireIfWind: 0
   EnableOnSelected: []
   DT_UseToFire: 0
+  AmmoRechargeSpeed: 0
+  AmmoRechargeDelay: 2
   HUDControl: {fileID: -7071171659312887935}
   MaxTargetDistance: 6000
   TargetIndicator: {fileID: 8333115238331526860}
@@ -94925,6 +94936,8 @@ MonoBehaviour:
   HUDText_Bomb_ammo_TMP: {fileID: 0}
   HUDText_Bomb_ammo_TMPUGUI: {fileID: 0}
   NumBomb: 36
+  AmmoRechargeTime: 0
+  RechargeAmmo_Sound: {fileID: 0}
   NumBomb_PerShot: 1
   BombHoldDelay: 0.25
   BombDelay: 0
@@ -94947,7 +94960,7 @@ MonoBehaviour:
   DoAnimBool: 0
   AnimBoolName: 
   AnimFloatName: 
-  AnimFiredTriggerName: bomblaunche
+  AnimFiredTriggerName: bomblaunched
   AnimBoolStayTrueOnExit: 0
   KeyboardInput_InstantFire: 0
   HandHeld_UseEventToFire: 0
@@ -106079,6 +106092,8 @@ MonoBehaviour:
   FireKey: 32
   AGM: {fileID: 8764863212401809087}
   NumAGM: 2
+  AmmoRechargeTime: 0
+  RechargeAmmo_Sound: {fileID: 0}
   NumPreInstatiated: 5
   HUDText_AGM_ammo: {fileID: 8333115238833962017}
   HUDText_AGM_ammo_TMP: {fileID: 0}
