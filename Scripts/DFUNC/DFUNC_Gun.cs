@@ -32,6 +32,10 @@ namespace SaccFlightAndVehicles
         [Tooltip("How long it takes to fully reload from empty in seconds")]
         public float FullReloadTimeSec = 20;
         [UdonSynced(UdonSyncMode.None)] public float GunAmmoInSeconds = 12;
+        [Tooltip("Set > 0 to recharge AmmoRechargeSpeed per second")]
+        public float AmmoRechargeSpeed = 0;
+        [Tooltip("How long after stopping firing before ammo starts recharging")]
+        public float AmmoRechargeDelay = 2;
         public float RecoilForce = 1;
         [Tooltip("Set a boolean value in the animator when switching to this weapon?")]
         public bool DoAnimBool = false;
@@ -157,6 +161,37 @@ namespace SaccFlightAndVehicles
             gameObject.SetActive(true);
             RequestSerialization();
             OnDeserialization();
+            if (AmmoRechargeSpeed > 0 && !AmmoRechargeLoop_running)
+            {
+                AmmoRechargeLoop_running = true;
+                AmmoRechargeLoop();
+            }
+        }
+        private float MGAmmoRecharge = 0;
+        bool AmmoRechargeLoop_running = false;
+        float lastAmmoRecharge;
+        public void AmmoRechargeLoop()
+        {
+            if (!Piloting)
+            {
+                AmmoRechargeLoop_running = false;
+                return;
+            }
+
+            MGAmmoRecharge = Mathf.Min(MGAmmoRecharge + (Time.deltaTime * AmmoRechargeSpeed), FullGunAmmoInSeconds);
+            float oldgunammo = GunAmmoInSeconds;
+            if (oldgunammo != GunAmmoInSeconds)
+            {
+                GunAmmoInSeconds = Mathf.Max(MGAmmoRecharge, GunAmmoInSeconds);
+                UpdateAmmoVisuals();
+                if (Time.time - lastAmmoRecharge > 1)
+                {
+                    RequestSerialization();
+                    lastAmmoRecharge = Time.time;
+                }
+            }
+
+            SendCustomEventDelayedFrames(nameof(AmmoRechargeLoop), 1);
         }
         byte numUsers;
         public void SFEXT_G_PilotEnter()
@@ -307,6 +342,7 @@ namespace SaccFlightAndVehicles
                             RequestSerialization();
                         }
                         GunAmmoInSeconds = Mathf.Max(GunAmmoInSeconds - DeltaTime, 0);
+                        MGAmmoRecharge = GunAmmoInSeconds - AmmoRechargeDelay;
                     }
                     else
                     {

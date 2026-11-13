@@ -20,7 +20,10 @@ namespace SaccFlightAndVehicles
         [Tooltip("Camera script that is used to see the target")]
         public GameObject AGM;
         public int NumAGM = 4;
-        [Tooltip("How many bombs to create at Start() so they don't have to be created later")]
+        [Tooltip("set > 0 to recharge 1 ammo for each AmmoRechargeTime seconds interval")]
+        [SerializeField] float AmmoRechargeTime = 0;
+        [SerializeField] AudioSource RechargeAmmo_Sound;
+        [Tooltip("How many AGMs to create at Start() so they don't have to be created later")]
         public int NumPreInstatiated = 5;
         public Text HUDText_AGM_ammo;
         public TextMeshPro HUDText_AGM_ammo_TMP;
@@ -205,6 +208,11 @@ namespace SaccFlightAndVehicles
             if (numUsers > 1) return;
 
             gameObject.SetActive(true);
+            if (AmmoRechargeTime > 0 && NumAGM != FullAGMs && ammoRechargeEventsSent == 0)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
         }
         public void SFEXT_G_PilotExit()
         {
@@ -480,6 +488,11 @@ namespace SaccFlightAndVehicles
         [NetworkCallable]
         public void LaunchAGMs_Event(Vector3 inputLocation)
         {
+            if (AmmoRechargeTime > 0)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
             //temporarily set IsOwner to the correct player so that the projectile gets the correct owner in cases where firer is not script owner
             bool swappedOwner = false;
             if ((NetworkCalling.CallingPlayer.isLocal && !IsOwner) || (!NetworkCalling.CallingPlayer.isLocal && IsOwner))
@@ -543,6 +556,22 @@ namespace SaccFlightAndVehicles
                 AGMAnimator.SetFloat(AnimFloatName, (float)NumAGM * FullAGMsDivider);
             }
             UpdateAmmoVisuals();
+        }
+        int ammoRechargeEventsSent;
+        public void RechargeAmmo()
+        {
+            ammoRechargeEventsSent = Mathf.Max(ammoRechargeEventsSent - 1, 0);
+            if (ammoRechargeEventsSent == 0 && !EntityControl.dead)
+            {
+                NumAGM = Mathf.Min(NumAGM + 1, FullAGMs);
+                if (RechargeAmmo_Sound) RechargeAmmo_Sound.Play();
+                UpdateAmmoVisuals();
+                if (NumAGM < FullAGMs)
+                {
+                    ammoRechargeEventsSent++;
+                    SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+                }
+            }
         }
         int boolOnTimes;
         public void SetBoolOn()

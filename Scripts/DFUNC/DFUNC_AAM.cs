@@ -21,7 +21,10 @@ namespace SaccFlightAndVehicles
         [Tooltip("0 = Radar, 1 = Heat, 2 = Other. Controls what variable is added to in SaccAirVehicle to count incoming missiles, AND which variable to check for reduced tracking, (MissilesIncomingRadar NumActiveChaff, MissilesIncomingHeat NumActiveFlares, MissilesIncomingOther NumActiveOtherCM)")]
         public int MissileType = 1;
         public int NumAAM = 6;
-        [Tooltip("How many bombs to create at Start() so they don't have to be created later")]
+        [Tooltip("set > 0 to recharge 1 ammo for each AmmoRechargeTime seconds interval")]
+        [SerializeField] float AmmoRechargeTime = 0;
+        [SerializeField] AudioSource RechargeAmmo_Sound;
+        [Tooltip("How many AAMs to create at Start() so they don't have to be created later")]
         public int NumPreInstatiated = 5;
         [Tooltip("If target is within this angle of the direction the gun is aiming, it is lockable")]
         public float AAMLockAngle = 15;
@@ -195,6 +198,11 @@ namespace SaccFlightAndVehicles
             if (numUsers > 1) return;
 
             gameObject.SetActive(true);
+            if (AmmoRechargeTime > 0 && NumAAM != FullAAMs && ammoRechargeEventsSent == 0)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
         }
         public void SFEXT_G_PilotExit()
         {
@@ -610,6 +618,11 @@ namespace SaccFlightAndVehicles
         [NetworkCallable]
         public void LaunchAAMs_Event(ushort TargetID)
         {
+            if (AmmoRechargeTime > 0)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
             //temporarily set IsOwner to the correct player so that the projectile gets the correct owner in cases where firer is not script owner
             bool swappedOwner = false;
             if ((NetworkCalling.CallingPlayer.isLocal && !IsOwner) || (!NetworkCalling.CallingPlayer.isLocal && IsOwner))
@@ -622,6 +635,22 @@ namespace SaccFlightAndVehicles
             LaunchAAM();
             AAMTarget = lasttarget;
             if (swappedOwner) IsOwner = !IsOwner;
+        }
+        int ammoRechargeEventsSent;
+        public void RechargeAmmo()
+        {
+            ammoRechargeEventsSent = Mathf.Max(ammoRechargeEventsSent - 1, 0);
+            if (ammoRechargeEventsSent == 0 && !EntityControl.dead)
+            {
+                NumAAM = Mathf.Min(NumAAM + 1, FullAAMs);
+                if (RechargeAmmo_Sound) RechargeAmmo_Sound.Play();
+                UpdateAmmoVisuals();
+                if (NumAAM < FullAAMs)
+                {
+                    ammoRechargeEventsSent++;
+                    SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+                }
+            }
         }
         void LaunchAAM()
         {

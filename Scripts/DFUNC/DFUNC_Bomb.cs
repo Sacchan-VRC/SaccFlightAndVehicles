@@ -25,6 +25,9 @@ namespace SaccFlightAndVehicles
         public TextMeshPro HUDText_Bomb_ammo_TMP;
         public TextMeshProUGUI HUDText_Bomb_ammo_TMPUGUI;
         public int NumBomb = 4;
+        [Tooltip("set > 0 to recharge 1 ammo for each AmmoRechargeTime seconds interval")]
+        [SerializeField] float AmmoRechargeTime = 0;
+        [SerializeField] AudioSource RechargeAmmo_Sound;
         public int NumBomb_PerShot = 1;
         [Tooltip("Delay between bomb drops when holding the trigger")]
         public float BombHoldDelay = 0.5f;
@@ -168,6 +171,11 @@ namespace SaccFlightAndVehicles
                     { stngcol.enabled = false; }
                 }
             }
+            if (AmmoRechargeTime > 0 && NumBomb != FullBombs && ammoRechargeEventsSent == 0)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
         }
         public void SFEXT_G_PilotExit()
         {
@@ -301,6 +309,11 @@ namespace SaccFlightAndVehicles
         [NetworkCallable]
         public void LaunchBombs_Event()
         {
+            if (NumBomb == FullBombs)
+            {
+                ammoRechargeEventsSent++;
+                SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+            }
             //temporarily set IsOwner to the correct player so that the projectile gets the correct owner in cases where firer is not script owner
             bool swappedOwner = false;
             if (NetworkCalling.InNetworkCall)
@@ -317,6 +330,22 @@ namespace SaccFlightAndVehicles
             }
             if (EntityControl.InVehicle && ReloadSound) SendCustomEventDelayedSeconds(nameof(PlayReloadSound), ReloadSound_offset);
             if (swappedOwner) IsOwner = !IsOwner;
+        }
+        int ammoRechargeEventsSent;
+        public void RechargeAmmo()
+        {
+            ammoRechargeEventsSent = Mathf.Max(ammoRechargeEventsSent - 1, 0);
+            if (ammoRechargeEventsSent == 0 && !EntityControl.dead)
+            {
+                NumBomb = Mathf.Min(NumBomb + 1, FullBombs);
+                if (RechargeAmmo_Sound) RechargeAmmo_Sound.Play();
+                UpdateAmmoVisuals();
+                if (NumBomb < FullBombs)
+                {
+                    ammoRechargeEventsSent++;
+                    SendCustomEventDelayedSeconds(nameof(RechargeAmmo), AmmoRechargeTime);
+                }
+            }
         }
         public void SFEXT_O_OnPickupUseUp()
         {
