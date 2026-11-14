@@ -60,11 +60,11 @@ Shader "SaccFlight/SaccLitParticle" {
                 float3 directDiffuse = attenColor;
                 float3 indirectDiffuse = (unity_AmbientSky + unity_AmbientEquator + unity_AmbientGround) / 3;
                 float4 _MainTex_var = tex2D(_MainTex,TRANSFORM_TEX(i.uv0, _MainTex));
-                float3 diffuseColor = _MainTex_var.rgb;
+                float3 diffuseColor = _MainTex_var.rgb * i.color.rgb;
                 float3 diffuse = (directDiffuse * _Color_Lights + indirectDiffuse * _Color_Ambient) * diffuseColor;
 /// Final Color:
                 float3 finalColor = diffuse;
-                fixed4 finalRGBA = fixed4(finalColor * i.color.rgb, _MainTex_var.a * i.color.a * _Color_Ambient.a);
+                fixed4 finalRGBA = fixed4(finalColor, _MainTex_var.a * i.color.a * _Color_Ambient.a);
                 UNITY_APPLY_FOG(i.fogCoord, finalRGBA );
                 return finalRGBA;
             }
