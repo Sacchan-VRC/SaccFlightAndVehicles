@@ -109,7 +109,7 @@ namespace SaccFlightAndVehicles
                 LocalLaunchPoint = EntityControl.transform.InverseTransformDirection(transform.position - EntityControl.transform.position);
             else
                 LocalLaunchPoint = transform.position;
-            AGMRigid.velocity += ThrowSpaceVehicle ? EntityControl.transform.TransformDirection(ThrowVelocity) : transform.TransformDirection(ThrowVelocity);
+            AGMRigid.linearVelocity += ThrowSpaceVehicle ? EntityControl.transform.TransformDirection(ThrowVelocity) : transform.TransformDirection(ThrowVelocity);
             TargetTransform = (Transform)AGMLauncherControl.GetProgramVariable("TrackedTransform");
             TargetOffset = (Vector3)AGMLauncherControl.GetProgramVariable("TrackedObjectOffset");
             if (MaxLifetime == 0)
@@ -163,7 +163,7 @@ namespace SaccFlightAndVehicles
             if (StartTrack && Vector3.Angle(transform.forward, missileToTargetVector) < LockAngle)
             {
                 Vector3 TargetDirNormalized = missileToTargetVector.normalized * TargetVectorExtension;
-                Vector3 MissileVelNormalized = AGMRigid.velocity.normalized;
+                Vector3 MissileVelNormalized = AGMRigid.linearVelocity.normalized;
                 Vector3 MissileForward = transform.forward;
                 Vector3 targetDirection = TargetDirNormalized - MissileVelNormalized;
                 Vector3 RotationAxis = Vector3.Cross(MissileForward, targetDirection);
@@ -174,8 +174,8 @@ namespace SaccFlightAndVehicles
         }
         void FixedUpdate()
         {
-            float sidespeed = Vector3.Dot(AGMRigid.velocity, transform.right);
-            float downspeed = Vector3.Dot(AGMRigid.velocity, transform.up);
+            float sidespeed = Vector3.Dot(AGMRigid.linearVelocity, transform.right);
+            float downspeed = Vector3.Dot(AGMRigid.linearVelocity, transform.up);
             AGMRigid.AddRelativeForce(new Vector3(-sidespeed * AirPhysicsStrength, -downspeed * AirPhysicsStrength, 0), ForceMode.Acceleration);
         }
         public void StartTracking()
@@ -282,7 +282,7 @@ namespace SaccFlightAndVehicles
             if (AGMRigid)
             {
                 AGMRigid.constraints = RigidbodyConstraints.FreezePosition;
-                AGMRigid.velocity = Vector3.zero;
+                AGMRigid.linearVelocity = Vector3.zero;
             }
             Exploding = true;
             if (hitwater && WaterExplosionSounds.Length > 0)

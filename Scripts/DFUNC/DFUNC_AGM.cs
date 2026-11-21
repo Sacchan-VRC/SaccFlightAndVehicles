@@ -541,9 +541,9 @@ namespace SaccFlightAndVehicles
                     if (AGMRB)
                     {
                         if (SAVControl)
-                        { AGMRB.velocity = (Vector3)SAVControl.GetProgramVariable("CurrentVel"); }
+                        { AGMRB.linearVelocity = (Vector3)SAVControl.GetProgramVariable("CurrentVel"); }
                         else
-                        { AGMRB.velocity = VehicleRigid.velocity; }
+                        { AGMRB.linearVelocity = VehicleRigid.linearVelocity; }
                     }
                 }
                 UdonSharpBehaviour USB = NewAGM.GetComponent<UdonSharpBehaviour>();

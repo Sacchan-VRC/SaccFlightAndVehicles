@@ -216,7 +216,7 @@ namespace SaccFlightAndVehicles
             if (func_active)
             {
                 float dt = Time.fixedDeltaTime;
-                float error = SetSpeed - VehicleRigidbody.velocity.magnitude;
+                float error = SetSpeed - VehicleRigidbody.linearVelocity.magnitude;
 
                 CruiseIntegrator += error * dt;
                 CruiseIntegrator = Mathf.Clamp(CruiseIntegrator, CruiseIntegrator_Min, CruiseIntegrator_Max);

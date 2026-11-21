@@ -217,7 +217,7 @@ namespace SaccFlightAndVehicles
 
 
             //rest is same as fixedupdate with some stuff removed
-            Vector3 Vel = VehicleRigidbody.velocity;
+            Vector3 Vel = VehicleRigidbody.linearVelocity;
             Vector3 TopOfFloat = FloatPoints[i].position + (Vector3.up * FloatRadius);
             Vector3 Waves = Vector3.zero;
             if (!HitLandLast[i])
@@ -276,7 +276,7 @@ namespace SaccFlightAndVehicles
                     return;
                 else
                     sleeping = false;
-            Vector3 Vel = VehicleRigidbody.velocity;
+            Vector3 Vel = VehicleRigidbody.linearVelocity;
             Vector3 TopOfFloat = FloatPoints[currentfloatpoint].position + (Vector3.up * FloatRadius);
             Vector3 Waves = Vector3.zero;
             if (!HitLandLast[currentfloatpoint])
@@ -382,7 +382,7 @@ namespace SaccFlightAndVehicles
                     VehicleRigidbody.AddForceAtPosition(FloatPointForce[i], FloatPoints[i].position, ForceMode.VelocityChange);
                 }
                 VehicleRigidbody.AddTorque(-VehicleRigidbody.angularVelocity * DepthMaxd * WaterRotDrag, ForceMode.Acceleration);
-                VehicleRigidbody.AddForce(-VehicleRigidbody.velocity * DepthMaxd * WaterVelDrag, ForceMode.Acceleration);
+                VehicleRigidbody.AddForce(-VehicleRigidbody.linearVelocity * DepthMaxd * WaterVelDrag, ForceMode.Acceleration);
             }
             else
             { if (SAVControl && !HoverBike) { SAVControl.SetProgramVariable("Floating", false); } }

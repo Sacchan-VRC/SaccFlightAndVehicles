@@ -88,11 +88,11 @@ namespace SaccFlightAndVehicles.KitKat
 
             _stepsPerSecond = 1 / _fixedDeltaTime;
 
-            _drag = bombRigidbody.drag;
+            _drag = bombRigidbody.linearDamping;
             if (_drag <= 0)
             {
                 LogError("Sorry! This trajectory predictor only works with drag. I was lazy so please ensure you are using a nonzero drag value.");
-                _drag = bombRigidbody.drag = 0.00000001f;
+                _drag = bombRigidbody.linearDamping = 0.00000001f;
                 LogError($"Bomb drag was automatically set to {_drag}. A really small number!");
             }
 
@@ -109,8 +109,8 @@ namespace SaccFlightAndVehicles.KitKat
         {
             if (!_gameObjectEnabled) return; // https://feedback.vrchat.com/udon/p/update-is-executed-for-one-frame-after-the-script-is-disabled
             _hitdetect = false;
-            if (vehicleRigidbody.velocity.sqrMagnitude > 0.1)
-            { ApproximateRigidbodyTrajectory(transform.position, vehicleRigidbody.velocity); }
+            if (vehicleRigidbody.linearVelocity.sqrMagnitude > 0.1)
+            { ApproximateRigidbodyTrajectory(transform.position, vehicleRigidbody.linearVelocity); }
             UpdateHud();
         }
 

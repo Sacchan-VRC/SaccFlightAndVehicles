@@ -162,11 +162,11 @@ namespace SaccFlightAndVehicles
                 float DeltaTime = Time.deltaTime;
                 if ((float)SAVControl.GetProgramVariable("Speed") > HookedBrakeStrength * DeltaTime)
                 {
-                    VehicleRigidbody.velocity += -((Vector3)SAVControl.GetProgramVariable("CurrentVel")).normalized * HookedBrakeStrength * DeltaTime;
+                    VehicleRigidbody.linearVelocity += -((Vector3)SAVControl.GetProgramVariable("CurrentVel")).normalized * HookedBrakeStrength * DeltaTime;
                 }
                 else
                 {
-                    VehicleRigidbody.velocity = Vector3.zero;
+                    VehicleRigidbody.linearVelocity = Vector3.zero;
                 }
             }
         }

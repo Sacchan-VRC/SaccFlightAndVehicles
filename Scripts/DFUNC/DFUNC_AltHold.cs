@@ -218,7 +218,7 @@ namespace SaccFlightAndVehicles
             {
                 float DeltaTime = Time.fixedDeltaTime;
                 Vector3 localAngularVelocity = Quaternion.Inverse(VehicleRigidbody.rotation) * VehicleRigidbody.angularVelocity;
-                Vector3 localVelocity = Quaternion.Inverse(VehicleRigidbody.rotation) * VehicleRigidbody.velocity;
+                Vector3 localVelocity = Quaternion.Inverse(VehicleRigidbody.rotation) * VehicleRigidbody.linearVelocity;
                 //Altitude hold PID Controller
 
                 int upsidedown = Vector3.Dot(Vector3.up, VehicleRigidbody.rotation * Vector3.up) > 0 ? 1 : -1;
@@ -231,7 +231,7 @@ namespace SaccFlightAndVehicles
                 }
                 else
                 {
-                    error = VehicleRigidbody.velocity.normalized.y - (localAngularVelocity.x * upsidedown * 2.5f);
+                    error = VehicleRigidbody.linearVelocity.normalized.y - (localAngularVelocity.x * upsidedown * 2.5f);
                 }
 
                 AltHoldPitchIntegrator += error * DeltaTime;
@@ -316,7 +316,7 @@ namespace SaccFlightAndVehicles
                         }
                         SetSpeed = 0;
 
-                        float errorCruise = SetSpeed - VehicleRigidbody.velocity.y;
+                        float errorCruise = SetSpeed - VehicleRigidbody.linearVelocity.y;
 
                         CruiseIntegrator += errorCruise * DeltaTime;
                         CruiseIntegrator = Mathf.Clamp(CruiseIntegrator, CruiseIntegratorMin, CruiseIntegratorMax);

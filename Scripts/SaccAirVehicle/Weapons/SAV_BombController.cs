@@ -101,7 +101,7 @@ namespace SaccFlightAndVehicles
             transform.rotation = Quaternion.Euler(new Vector3(transform.rotation.eulerAngles.x + (Random.Range(0, AngleRandomization)), transform.rotation.eulerAngles.y + (Random.Range(-(AngleRandomization / 2), (AngleRandomization / 2))), transform.rotation.eulerAngles.z));
             BombAnimator = GetComponent<Animator>();
             ColliderAlwaysActive = ColliderActiveDistance == 0;
-            DragStart = BombRigid.drag;
+            DragStart = BombRigid.linearDamping;
             if (WakeParticle)
             {
                 WakeParticle_Trans = WakeParticle.transform;
@@ -123,7 +123,7 @@ namespace SaccFlightAndVehicles
             Exploding = hitwater = false;
             if (ColliderAlwaysActive) { BombCollider.enabled = true; ColliderActive = true; }
             else { BombCollider.enabled = false; ColliderActive = false; }
-            BombRigid.velocity += transform.forward * LaunchSpeed;
+            BombRigid.linearVelocity += transform.forward * LaunchSpeed;
             if (!NoSaccEntity)
                 LocalLaunchPoint = EntityControl.transform.InverseTransformDirection(transform.position - EntityControl.transform.position);
             else
@@ -197,8 +197,8 @@ namespace SaccFlightAndVehicles
         }
         void FixedUpdate()
         {
-            float sidespeed = Vector3.Dot(BombRigid.velocity, transform.right);
-            float downspeed = Vector3.Dot(BombRigid.velocity, transform.up);
+            float sidespeed = Vector3.Dot(BombRigid.linearVelocity, transform.right);
+            float downspeed = Vector3.Dot(BombRigid.linearVelocity, transform.up);
             BombRigid.AddRelativeTorque(new Vector3(-downspeed, sidespeed, 0) * StraightenFactor, ForceMode.Acceleration);
             BombRigid.AddRelativeForce(new Vector3(-sidespeed * AirPhysicsStrength, -downspeed * AirPhysicsStrength, 0), ForceMode.Acceleration);
         }
@@ -231,7 +231,7 @@ namespace SaccFlightAndVehicles
             hitwater = false;
             DirectHitObjectScript = null;
             ShockwaveActive = false;
-            BombRigid.drag = DragStart;
+            BombRigid.linearDamping = DragStart;
             if (PassBySound)
             {
                 PassBySound.SetParent(transform);
@@ -320,7 +320,7 @@ namespace SaccFlightAndVehicles
                     BombRigid.angularVelocity = Vector3.zero;
                     BombRigid.constraints = (RigidbodyConstraints)116; // Freeze all rotation and Y position
 
-                    Vector3 bvel = BombRigid.velocity;
+                    Vector3 bvel = BombRigid.linearVelocity;
                     bvel.y = 0;
 
                     Vector3 brot = transform.eulerAngles;
@@ -347,8 +347,8 @@ namespace SaccFlightAndVehicles
                     Vector3 bpos = transform.position;
                     bpos.y = TorpedoHeight;
                     transform.position = bpos;
-                    BombRigid.velocity = transform.forward * TorpedoSpeed;
-                    BombRigid.drag = 0;
+                    BombRigid.linearVelocity = transform.forward * TorpedoSpeed;
+                    BombRigid.linearDamping = 0;
                 }
             }
         }
@@ -358,7 +358,7 @@ namespace SaccFlightAndVehicles
             if (BombRigid)
             {
                 BombRigid.constraints = RigidbodyConstraints.FreezePosition;
-                BombRigid.velocity = Vector3.zero;
+                BombRigid.linearVelocity = Vector3.zero;
             }
             Exploding = true;
             if ((hitwater || UnderWater) && WaterExplosionSounds.Length > 0)

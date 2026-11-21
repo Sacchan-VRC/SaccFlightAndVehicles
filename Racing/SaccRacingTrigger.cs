@@ -189,9 +189,9 @@ namespace SaccFlightAndVehicles
                     MoveCarToStart();
                     return;
                 }
-                Vector3 vel = PlaneRigidbody.velocity;
+                Vector3 vel = PlaneRigidbody.linearVelocity;
                 vel.x = 0; vel.z = 0;
-                PlaneRigidbody.velocity = vel;
+                PlaneRigidbody.linearVelocity = vel;
                 Vector3 angvel = PlaneRigidbody.angularVelocity;
                 vel.y = 0; vel.z = 0;
                 PlaneRigidbody.angularVelocity = angvel;
@@ -215,7 +215,7 @@ namespace SaccFlightAndVehicles
         }
         public void MoveCarToStart()
         {
-            PlaneRigidbody.velocity = Vector3.zero;
+            PlaneRigidbody.linearVelocity = Vector3.zero;
             PlaneRigidbody.angularVelocity = Vector3.zero;
             if (TrackForward)
             {
@@ -262,7 +262,7 @@ namespace SaccFlightAndVehicles
             }
             float launchspd = CurrentCourse.LaunchSpeed;
             if (launchspd > 0f)
-            { PlaneRigidbody.velocity = PlaneRigidbody.transform.forward * CurrentCourse.LaunchSpeed; }
+            { PlaneRigidbody.linearVelocity = PlaneRigidbody.transform.forward * CurrentCourse.LaunchSpeed; }
             SendCustomEventDelayedSeconds(nameof(DisableCountDownAnimation), 3f);
             if (NumCountDowns != 0) { return; }
             RaceCountdown = false;

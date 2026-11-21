@@ -181,7 +181,7 @@ namespace SaccFlightAndVehicles
                 LocalLaunchPoint = EntityControl.transform.InverseTransformDirection(transform.position - EntityControl.transform.position);
             else
                 LocalLaunchPoint = transform.position;
-            AAMRigid.velocity = AAMRigid.velocity + (ThrowSpaceVehicle && !NoSaccEntity ? EntityControl.transform.TransformDirection(ThrowVelocity) : transform.TransformDirection(ThrowVelocity));
+            AAMRigid.linearVelocity = AAMRigid.linearVelocity + (ThrowSpaceVehicle && !NoSaccEntity ? EntityControl.transform.TransformDirection(ThrowVelocity) : transform.TransformDirection(ThrowVelocity));
             int aamtarg = (int)AAMLauncherControl.GetProgramVariable("AAMTarget");
             AAMTargets = (GameObject[])AAMLauncherControl.GetProgramVariable("AAMTargets");
             Target = AAMTargets[aamtarg].transform;
@@ -283,8 +283,8 @@ namespace SaccFlightAndVehicles
         void FixedUpdate()
         {
             if (Exploding) return;
-            float sidespeed = Vector3.Dot(AAMRigid.velocity, transform.right);
-            float downspeed = Vector3.Dot(AAMRigid.velocity, transform.up);
+            float sidespeed = Vector3.Dot(AAMRigid.linearVelocity, transform.right);
+            float downspeed = Vector3.Dot(AAMRigid.linearVelocity, transform.up);
             AAMRigid.AddRelativeForce(new Vector3(-sidespeed * AirPhysicsStrength, -downspeed * AirPhysicsStrength, 0), ForceMode.Acceleration);
             if (!ColliderActive && Initialized)
             {
@@ -364,7 +364,7 @@ namespace SaccFlightAndVehicles
                 {
                     if (TargetIsPhysical)
                     {
-                        Targetmovedir = TargetRigidbody.velocity;
+                        Targetmovedir = TargetRigidbody.linearVelocity;
                         PredictedPos = TargetEntityControl.CenterOfMass.position;
                         PredictedTargetDistance = TargetDistance;
                     }
@@ -424,7 +424,7 @@ namespace SaccFlightAndVehicles
                         ||
                         (!TargetLineOfSight && (!RequireParentLock || PitBull))
                         ||
-                        Vector3.Angle(MissileToTargetVector, AAMRigid.velocity) > MaxTrackingAngle
+                        Vector3.Angle(MissileToTargetVector, AAMRigid.linearVelocity) > MaxTrackingAngle
                         ;
 
                     //Heat missiles have a harder time tracking from the front
@@ -447,7 +447,7 @@ namespace SaccFlightAndVehicles
                             (!MotherLoS || Target.gameObject != AAMTargets[(int)AAMLauncherControl.GetProgramVariable("AAMTarget")] || !(bool)AAMLauncherControl.GetProgramVariable("_AAMLocked"))
                         )
                         ||
-                        Vector3.Angle(MissileToTargetVector, AAMRigid.velocity) > MaxTrackingAngle
+                        Vector3.Angle(MissileToTargetVector, AAMRigid.linearVelocity) > MaxTrackingAngle
                         ;
                 }
                 if (EngineTrack > 1) { EngineTrack = AfterBurnerTrackMulti; }//if AB on, faster rotation
@@ -470,7 +470,7 @@ namespace SaccFlightAndVehicles
                         UnlockTimer = 0;
                         //turn towards the target
                         Vector3 TargetDirNormalized = MissileToTargetVector.normalized * TargetVectorExtension;
-                        Vector3 MissileVelNormalized = AAMRigid.velocity.normalized;
+                        Vector3 MissileVelNormalized = AAMRigid.linearVelocity.normalized;
                         Vector3 MissileForward = transform.forward;
                         Vector3 targetDirection = TargetDirNormalized - MissileVelNormalized;
                         Vector3 RotationAxis = Vector3.Cross(MissileForward, targetDirection);
@@ -655,7 +655,7 @@ namespace SaccFlightAndVehicles
             if (AAMRigid)
             {
                 AAMRigid.constraints = RigidbodyConstraints.FreezePosition;
-                AAMRigid.velocity = Vector3.zero;
+                AAMRigid.linearVelocity = Vector3.zero;
             }
             Exploding = true;
             TargetLost = true;

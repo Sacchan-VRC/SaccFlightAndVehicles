@@ -105,7 +105,7 @@ namespace SaccFlightAndVehicles
         private void FixedUpdate()
         {
             if (!SGVControl.IsOwner) return;
-            Vector3 VehicleVel = VehicleRigidbody.velocity;
+            Vector3 VehicleVel = VehicleRigidbody.linearVelocity;
             //calc Gs
             float gravity = 9.81f * Time.fixedDeltaTime;
             LastFrameVel.y -= gravity; //add gravity

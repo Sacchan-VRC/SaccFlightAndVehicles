@@ -324,7 +324,7 @@ namespace SaccFlightAndVehicles
                 VehicleTransform.position = CatapultTransform.position + CatapultTransform.TransformDirection(PlaneCatapultOffset);
                 VehicleRigidbody.position = VehicleTransform.position;
                 VehicleRigidbody.rotation = VehicleTransform.rotation;
-                VehicleRigidbody.velocity = Vector3.zero;
+                VehicleRigidbody.linearVelocity = Vector3.zero;
                 VehicleRigidbody.angularVelocity = Vector3.zero;
                 Quaternion CatapultRotDif = CatapultTransform.rotation * Quaternion.Inverse(CatapultRotLastFrame);
                 if (Launching && !CatapultTransform.gameObject.activeInHierarchy)
@@ -353,7 +353,7 @@ namespace SaccFlightAndVehicles
                             }
                         }
                     }
-                    VehicleRigidbody.velocity = launchVel;
+                    VehicleRigidbody.linearVelocity = launchVel;
                     Vector3 CatapultRotDifEULER = CatapultRotDif.eulerAngles;
                     //.eulerangles is dumb (convert 0 - 360 to -180 - 180)
                     if (CatapultRotDifEULER.x > 180) { CatapultRotDifEULER.x -= 360; }

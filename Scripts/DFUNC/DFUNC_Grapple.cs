@@ -400,7 +400,7 @@ namespace SaccFlightAndVehicles
             Rope_Line.gameObject.SetActive(true);
             HookLaunchTime = Time.time;
             HookLaunchRot = Hook.rotation;
-            LaunchVec = ((HandHeldGunMode && (!VehicleRB || VehicleRB.isKinematic)) || (HandHeldRBMode_RB && (!VehicleRB.gameObject.activeSelf || VehicleRB.isKinematic)) ? localPlayer.GetVelocity() : VehicleRB ? VehicleRB.velocity : Vector3.zero) + (HookLaunchPoint.forward * HookSpeed);
+            LaunchVec = ((HandHeldGunMode && (!VehicleRB || VehicleRB.isKinematic)) || (HandHeldRBMode_RB && (!VehicleRB.gameObject.activeSelf || VehicleRB.isKinematic)) ? localPlayer.GetVelocity() : VehicleRB ? VehicleRB.linearVelocity : Vector3.zero) + (HookLaunchPoint.forward * HookSpeed);
             //make grappling more forgiving by grappling the last targeted point if you're going to miss
             if (DoHitPrediction)
             {
@@ -885,10 +885,10 @@ namespace SaccFlightAndVehicles
             {
                 Vector3 playervel;
                 if (HandHeldRBMode_RB && HandHeldRBMode_RB.gameObject.activeSelf)
-                { playervel = HandHeldRBMode_RB.velocity; }
+                { playervel = HandHeldRBMode_RB.linearVelocity; }
                 else
                 { playervel = localPlayer.GetVelocity(); }
-                Vector3 checkdir = ((HandHeldGunMode || (HandHeldRBMode_RB && !VehicleRB.gameObject.activeSelf) ? playervel : VehicleRB ? VehicleRB.velocity : Vector3.zero) + (HookLaunchPoint.forward * HookSpeed)).normalized;
+                Vector3 checkdir = ((HandHeldGunMode || (HandHeldRBMode_RB && !VehicleRB.gameObject.activeSelf) ? playervel : VehicleRB ? VehicleRB.linearVelocity : Vector3.zero) + (HookLaunchPoint.forward * HookSpeed)).normalized;
                 Vector3 predictedhookflight = checkdir * HookRange + playervel * AprHookFlyTime;
                 float predictedflightdist = predictedhookflight.magnitude;
                 if (DisablePulling && HandHeldGunMode) { predictedflightdist -= (HookLaunchPoint.position - (localPlayer.GetPosition() + HoldHeight)).magnitude; }

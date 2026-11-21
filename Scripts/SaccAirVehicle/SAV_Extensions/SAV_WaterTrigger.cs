@@ -46,7 +46,7 @@ namespace SaccFlightAndVehicles
             {
                 float DeltaTime = Time.deltaTime;
                 if (SAVControl) { SAVControl.SetProgramVariable("Health", (float)SAVControl.GetProgramVariable("Health") - (WaterDamageSec * DeltaTime)); }
-                VehicleRigidbody.velocity = Vector3.Lerp(VehicleRigidbody.velocity, Vector3.zero, WaterSlowDown * DeltaTime);
+                VehicleRigidbody.linearVelocity = Vector3.Lerp(VehicleRigidbody.linearVelocity, Vector3.zero, WaterSlowDown * DeltaTime);
                 VehicleRigidbody.angularVelocity = Vector3.Lerp(VehicleRigidbody.angularVelocity, Vector3.zero, WaterSlowDownRot * DeltaTime);
             }
         }

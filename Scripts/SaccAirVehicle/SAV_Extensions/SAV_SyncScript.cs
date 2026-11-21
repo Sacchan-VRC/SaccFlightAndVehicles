@@ -149,21 +149,21 @@ namespace SaccFlightAndVehicles
                 VehicleTransform = EntityControl.transform;
                 VehicleRigid = EntityControl.VehicleRigidbody;
             }
-            StartDrag = VehicleRigid.drag;
-            StartAngDrag = VehicleRigid.angularDrag;
+            StartDrag = VehicleRigid.linearDamping;
+            StartAngDrag = VehicleRigid.angularDamping;
 
             if (ObjectMode ? Networking.IsOwner(SyncRigid.gameObject) : EntityControl.IsOwner)
             {
                 VehicleRigid.useGravity = WasOwner = IsOwner = true;
                 if (ObjectMode)
                 {
-                    VehicleRigid.drag = StartDrag;
-                    VehicleRigid.angularDrag = StartAngDrag;
+                    VehicleRigid.linearDamping = StartDrag;
+                    VehicleRigid.angularDamping = StartAngDrag;
                 }
                 else
                 {
-                    VehicleRigid.drag = 0;
-                    VehicleRigid.angularDrag = 0;
+                    VehicleRigid.linearDamping = 0;
+                    VehicleRigid.angularDamping = 0;
                 }
             }
             else
@@ -171,13 +171,13 @@ namespace SaccFlightAndVehicles
                 VehicleRigid.useGravity = IsOwner = false;
                 if (!NonOwnerEnablePhysics)
                 {
-                    VehicleRigid.drag = 9999;
-                    VehicleRigid.angularDrag = 9999;
+                    VehicleRigid.linearDamping = 9999;
+                    VehicleRigid.angularDamping = 9999;
                 }
                 else
                 {
-                    VehicleRigid.drag = 0;
-                    VehicleRigid.angularDrag = 0;
+                    VehicleRigid.linearDamping = 0;
+                    VehicleRigid.angularDamping = 0;
                 }
             }
             EnterIdleModeNumber = Mathf.FloorToInt(IdleModeUpdateInterval / updateInterval);//enter idle after IdleModeUpdateInterval seconds of being still
@@ -221,17 +221,17 @@ namespace SaccFlightAndVehicles
             VehicleRigid.interpolation = RigidbodyInterpolation.Extrapolate;
             if (ObjectMode)
             {
-                VehicleRigid.drag = StartDrag;
-                VehicleRigid.angularDrag = StartAngDrag;
+                VehicleRigid.linearDamping = StartDrag;
+                VehicleRigid.angularDamping = StartAngDrag;
             }
             else
             {
                 Vector3 cvel = (Vector3)SAVControl.GetProgramVariable("CurrentVel");
-                VehicleRigid.velocity = cvel;
+                VehicleRigid.linearVelocity = cvel;
                 VehicleRigid.angularVelocity = Vector3.zero;
                 SAVControl.SetProgramVariable("LastFrameVel", cvel);
-                VehicleRigid.drag = 0;
-                VehicleRigid.angularDrag = 0;
+                VehicleRigid.linearDamping = 0;
+                VehicleRigid.angularDamping = 0;
             }
             L_UpdateTime = lastframetime = StartupServerTime + (double)(Time.time - StartupLocalTime);
             // prevent sending an update before last owner sends theirs by waiting 0.2~ in respawn case
@@ -245,7 +245,7 @@ namespace SaccFlightAndVehicles
             O_LastUpdateTime = L_UpdateTime = lastframetime_extrap = StartupServerTime + (double)(Time.time - StartupLocalTime);
             O_LastUpdateTime -= updateInterval;
             Extrapolation_Raw = LastSmoothPosition = O_LastPosition = O_Position = VehicleTransform.position;
-            ExtrapDirection_Raw = ExtrapDirection_Smooth = O_CurVel = O_LastVel = VehicleRigid.velocity;
+            ExtrapDirection_Raw = ExtrapDirection_Smooth = O_CurVel = O_LastVel = VehicleRigid.linearVelocity;
             RotExtrapolation_Raw = RotationLerper = LastSmoothRotation = O_LastRotation = O_Rotation_Q = VehicleTransform.rotation;
             Acceleration = LastAcceleration = Vector3.zero;
             CurAngVelAcceleration = LastAngVel = CurAngVel = RotationExtrapolationDirection = Quaternion.identity;
@@ -253,14 +253,14 @@ namespace SaccFlightAndVehicles
             if (NonOwnerEnablePhysics)
             {
                 VehicleRigid.isKinematic = false;
-                VehicleRigid.drag = 0;
-                VehicleRigid.angularDrag = 0;
+                VehicleRigid.linearDamping = 0;
+                VehicleRigid.angularDamping = 0;
             }
             else
             {
                 VehicleRigid.isKinematic = true;
-                VehicleRigid.drag = 9999;
-                VehicleRigid.angularDrag = 9999;
+                VehicleRigid.linearDamping = 9999;
+                VehicleRigid.angularDamping = 9999;
             }
             VehicleRigid.collisionDetectionMode = CollisionDetectionMode.Discrete;
             VehicleRigid.interpolation = RigidbodyInterpolation.None;
@@ -309,12 +309,12 @@ namespace SaccFlightAndVehicles
                         // ANTIWARP DOES NOT WORK IN CLIENTSIM, TEST IN-GAME
                         double acctime = time;
                         double accuratedelta = acctime - lastframetime;
-                        Vector3 RigidMovedAmount = VehicleRigid.velocity * Time.deltaTime;
+                        Vector3 RigidMovedAmount = VehicleRigid.linearVelocity * Time.deltaTime;
                         float DistanceTravelled = RigidMovedAmount.magnitude;
 
-                        if (DistanceTravelled < (VehicleRigid.velocity * (float)accuratedelta).magnitude)
+                        if (DistanceTravelled < (VehicleRigid.linearVelocity * (float)accuratedelta).magnitude)
                         {
-                            if (!Physics.Raycast(VehicleRigid.position, VehicleRigid.velocity, ((VehicleRigid.velocity * (float)accuratedelta) - RigidMovedAmount).magnitude, 133121 /* Default, Environment, and Walkthrough */, QueryTriggerInteraction.Ignore))
+                            if (!Physics.Raycast(VehicleRigid.position, VehicleRigid.linearVelocity, ((VehicleRigid.linearVelocity * (float)accuratedelta) - RigidMovedAmount).magnitude, 133121 /* Default, Environment, and Walkthrough */, QueryTriggerInteraction.Ignore))
                             {
                                 //smooth, but the extrapolation gets added each time (i think) causing vehicle to be faster (10%~)
                                 //VehicleTransform.position += (VehicleRigid.velocity * (float)accuratedelta) - RigidMovedAmount;
@@ -322,7 +322,7 @@ namespace SaccFlightAndVehicles
                                 //When setting rigidbody position, although it looks more jerky when flying side-by-side, it's more accurate speed-wise
                                 //and hopefully doesn't cause rapid speed-up-slow-down if you keep on transitioning in and out of the parent if statement.
                                 //Setting transform position to rigidbody position+, so that position is correct if data is sent this frame (the result should be the jerky, speed-accurate one)
-                                VehicleTransform.position = VehicleRigid.position + (VehicleRigid.velocity * (float)accuratedelta) - RigidMovedAmount;
+                                VehicleTransform.position = VehicleRigid.position + (VehicleRigid.linearVelocity * (float)accuratedelta) - RigidMovedAmount;
                                 VehicleRigid.position = VehicleTransform.position;
                                 //is there a best of both worlds solution?
                             }
@@ -361,7 +361,7 @@ namespace SaccFlightAndVehicles
                         short rotZ = (short)(newRotation.z * smv);
                         short rotW = (short)(newRotation.w * smv);
 
-                        Vector3 newVelocity = VehicleRigid.velocity;
+                        Vector3 newVelocity = VehicleRigid.linearVelocity;
 
                         bool shouldTele;
                         if (EntityControl)
@@ -433,7 +433,7 @@ namespace SaccFlightAndVehicles
             //extrapolated position based on time passed since update
             Vector3 VelEstimate = O_CurVel + (Acceleration * TimeSinceUpdate);
             ExtrapDirection_Smooth = Vector3.Lerp(ExtrapDirection_Smooth, VelEstimate + Correction + Deriv, SpeedLerpTime * deltatime);
-            if (NonOwnerEnablePhysics) { VehicleRigid.velocity = ExtrapDirection_Smooth; }
+            if (NonOwnerEnablePhysics) { VehicleRigid.linearVelocity = ExtrapDirection_Smooth; }
 
             //rotate using similar method to movement (no deriv, correction is done with a simple slerp after)
             Quaternion FrameRotAccel = RealSlerp(Quaternion.identity, CurAngVelAcceleration, TimeSinceUpdate);
@@ -653,24 +653,24 @@ namespace SaccFlightAndVehicles
         {
             if ((IsOwner || NonOwnerEnablePhysics) && FreezePositionOnDeath)
             {
-                VehicleRigid.drag = 9999;
-                VehicleRigid.angularDrag = 9999;
+                VehicleRigid.linearDamping = 9999;
+                VehicleRigid.angularDamping = 9999;
             }
         }
         public void SFEXT_G_ReAppear()
         {
             if (IsOwner || NonOwnerEnablePhysics)
             {
-                VehicleRigid.drag = 0;
-                VehicleRigid.angularDrag = 0;
+                VehicleRigid.linearDamping = 0;
+                VehicleRigid.angularDamping = 0;
             }
         }
         public void SFEXT_O_MoveToSpawn()
         {
             if (IsOwner)
             {
-                VehicleRigid.drag = 9999;
-                VehicleRigid.angularDrag = 9999;
+                VehicleRigid.linearDamping = 9999;
+                VehicleRigid.angularDamping = 9999;
             }
         }
         public void SetPhysics()

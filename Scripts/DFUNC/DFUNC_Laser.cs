@@ -311,7 +311,7 @@ namespace SaccFlightAndVehicles
                 Rigidbody bombrigid = NewBomb.GetComponent<Rigidbody>();
                 if (bombrigid)
                 {
-                    bombrigid.velocity = (Vector3)SAVControl.GetProgramVariable("CurrentVel");
+                    bombrigid.linearVelocity = (Vector3)SAVControl.GetProgramVariable("CurrentVel");
                 }
                 UdonSharpBehaviour USB = NewBomb.GetComponent<UdonSharpBehaviour>();
                 if (USB)

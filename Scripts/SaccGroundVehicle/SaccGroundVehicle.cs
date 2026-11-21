@@ -460,7 +460,7 @@ namespace SaccFlightAndVehicles
                 VehicleTransform.GetChild(i).position -= CoMOffset;
             }
             VehicleTransform.position += CoMOffset;
-            VehicleRigidbody.position = VehicleTransform.position;//Unity 2022.3.6f1 bug workaround
+            VehicleRigidbody.position = VehicleTransform.position;
             EntityControl.Spawnposition = VehicleTransform.localPosition;
             EntityControl.Spawnrotation = VehicleTransform.localRotation;
             // inertia tensor wont be set properly if object is disabled
@@ -1099,7 +1099,7 @@ namespace SaccFlightAndVehicles
                         FinalThrottle = 0;
                     }
                 }
-                CurrentVel = VehicleRigidbody.velocity;//CurrentVel is set by SAV_SyncScript for non owners
+                CurrentVel = VehicleRigidbody.linearVelocity;//CurrentVel is set by SAV_SyncScript for non owners
             }
             else //TODO: Move this to an effects script / Have a timer to not do it while empty for more than 10s
             {
@@ -1123,7 +1123,7 @@ namespace SaccFlightAndVehicles
         {
             if (!IsOwner) { return; }
             float DeltaTime = Time.fixedDeltaTime;
-            Vector3 absVel = VehicleRigidbody.velocity;
+            Vector3 absVel = VehicleRigidbody.linearVelocity;
             CurrentVel = absVel - LastTouchedTransform_Speed;
             //calc Gs
             float gravity = 9.81f * DeltaTime;
@@ -1175,7 +1175,7 @@ namespace SaccFlightAndVehicles
             for (int i = 0; i < AllWheels.Length; i++)
             { AllWheels[i].SendCustomEvent("Wheel_FixedUpdate"); }//EngineForceUsed is updated in this function
 
-            VehicleRigidbody.velocity = Vector3.Lerp(VehicleRigidbody.velocity, Vector3.zero, 1 - Mathf.Pow(0.5f, Drag * DeltaTime));
+            VehicleRigidbody.linearVelocity = Vector3.Lerp(VehicleRigidbody.linearVelocity, Vector3.zero, 1 - Mathf.Pow(0.5f, Drag * DeltaTime));
         }
         [System.NonSerialized] public float EngineForceUsed;
         float revUpDT;
@@ -1290,8 +1290,8 @@ namespace SaccFlightAndVehicles
             {
                 if (!UsingManualSync)
                 {
-                    VehicleRigidbody.drag = 0;
-                    VehicleRigidbody.angularDrag = 0;
+                    VehicleRigidbody.linearDamping = 0;
+                    VehicleRigidbody.angularDamping = 0;
                 }
             }
         }
@@ -1299,7 +1299,7 @@ namespace SaccFlightAndVehicles
         {
             PlayerThrottle = 0;//for editor test mode
             VehicleRigidbody.angularVelocity = Vector3.zero;
-            VehicleRigidbody.velocity = Vector3.zero;
+            VehicleRigidbody.linearVelocity = Vector3.zero;
             //these could get set after death by lag, probably
             Health = FullHealth;
             SetRespawnPos();
@@ -1307,10 +1307,10 @@ namespace SaccFlightAndVehicles
         }
         public void SetRespawnPos()
         {
-            VehicleRigidbody.drag = 0;
-            VehicleRigidbody.angularDrag = 0;
+            VehicleRigidbody.linearDamping = 0;
+            VehicleRigidbody.angularDamping = 0;
             VehicleRigidbody.angularVelocity = Vector3.zero;
-            VehicleRigidbody.velocity = Vector3.zero;
+            VehicleRigidbody.linearVelocity = Vector3.zero;
             if (InEditor || UsingManualSync)
             {
                 VehicleTransform.localPosition = EntityControl.Spawnposition;
@@ -1462,7 +1462,7 @@ namespace SaccFlightAndVehicles
         public void SFEXT_L_FallAsleep()
         {
             VehicleRigidbody.useGravity = false;
-            CurrentVel = LastFrameVel = VehicleRigidbody.velocity = Vector3.zero;
+            CurrentVel = LastFrameVel = VehicleRigidbody.linearVelocity = Vector3.zero;
             VehicleRigidbody.angularVelocity = Vector3.zero;
             VehicleSpeed = 0;
             Sleeping = true;

@@ -153,7 +153,7 @@ namespace SaccFlightAndVehicles
         public void DEBUGPushCar()
         {
             pushstartpoint = CarRigid.position;
-            CarRigid.velocity = CarRigid.transform.TransformDirection(DebugMoveSpeed);
+            CarRigid.linearVelocity = CarRigid.transform.TransformDirection(DebugMoveSpeed);
             WheelRotationSpeedRPM = 0;
             WheelRotationSpeedRPS = 0;
             WheelRotationSpeedSurf = 0;
@@ -161,7 +161,7 @@ namespace SaccFlightAndVehicles
         public void DEBUGAccelCar()
         {
             SGVControl.SendCustomEvent("setStepsSec");
-            CarRigid.velocity = Vector3.zero;
+            CarRigid.linearVelocity = Vector3.zero;
             CarRigid.angularVelocity = Vector3.zero;
             SendCustomEventDelayedSeconds(nameof(DEBUGAccelCar_2), Time.fixedDeltaTime * 2);
             SGVControl.SetProgramVariable("Revs", 0f);
@@ -172,7 +172,7 @@ namespace SaccFlightAndVehicles
         }
         public void DEBUGAccelCar_2()
         {
-            CarRigid.velocity = Vector3.zero;
+            CarRigid.linearVelocity = Vector3.zero;
             CarRigid.angularVelocity = Vector3.zero;
             SendCustomEventDelayedSeconds(nameof(DEBUGMeasureAccel), AccelTestLength);
             SGVControl.SetProgramVariable("ACCELTEST", true);
@@ -188,7 +188,7 @@ namespace SaccFlightAndVehicles
         public float RPMTestTarget = 500;
         public void DEBUGAccelCar_Revup()
         {
-            CarRigid.velocity = Vector3.zero;
+            CarRigid.linearVelocity = Vector3.zero;
             CarRigid.angularVelocity = Vector3.zero;
             SendCustomEventDelayedSeconds(nameof(DEBUGAccelCar_Revup_2), Time.fixedDeltaTime * 2);
             SGVControl.SetProgramVariable("Revs", 0f);
@@ -199,7 +199,7 @@ namespace SaccFlightAndVehicles
         }
         public void DEBUGAccelCar_Revup_2()
         {
-            CarRigid.velocity = Vector3.zero;
+            CarRigid.linearVelocity = Vector3.zero;
             CarRigid.angularVelocity = Vector3.zero;
             SGVControl.SetProgramVariable("ACCELTEST", true);
             SGVControl.SetProgramVariable("Revs", 0f);
@@ -214,7 +214,7 @@ namespace SaccFlightAndVehicles
         {
             SGVControl.SetProgramVariable("ACCELTEST", false);
             DistResultAccel = Vector3.Distance(accelstartpoint, CarRigid.position);
-            SpeedResultAccel = CarRigid.velocity.magnitude;
+            SpeedResultAccel = CarRigid.linearVelocity.magnitude;
         }
 #endif
         public void StartWheel()
@@ -411,7 +411,7 @@ namespace SaccFlightAndVehicles
 
 #if UNITY_EDITOR
             DistResultPush = Vector3.Distance(pushstartpoint, CarRigid.position);
-            if (SetVel) CarRigid.velocity = DebugMoveSpeed;
+            if (SetVel) CarRigid.linearVelocity = DebugMoveSpeed;
             if (DebugFreezeWheel)
             {
                 WheelRotationSpeedRPM = 0;

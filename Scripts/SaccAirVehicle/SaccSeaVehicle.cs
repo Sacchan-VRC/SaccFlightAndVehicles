@@ -480,8 +480,8 @@ namespace SaccFlightAndVehicles
                 Occupied = true;
                 if (!UsingManualSync)
                 {
-                    VehicleRigidbody.drag = 0;
-                    VehicleRigidbody.angularDrag = 0;
+                    VehicleRigidbody.linearDamping = 0;
+                    VehicleRigidbody.angularDamping = 0;
                 }
             }
             else
@@ -493,16 +493,16 @@ namespace SaccFlightAndVehicles
                     IsOwner = true;
                     if (!UsingManualSync)
                     {
-                        VehicleRigidbody.drag = 0;
-                        VehicleRigidbody.angularDrag = 0;
+                        VehicleRigidbody.linearDamping = 0;
+                        VehicleRigidbody.angularDamping = 0;
                     }
                 }
                 else
                 {
                     if (!UsingManualSync)
                     {
-                        VehicleRigidbody.drag = 9999;
-                        VehicleRigidbody.angularDrag = 9999;
+                        VehicleRigidbody.linearDamping = 9999;
+                        VehicleRigidbody.angularDamping = 9999;
                     }
                 }
             }
@@ -599,7 +599,7 @@ namespace SaccFlightAndVehicles
                 }
 
                 //synced variables because rigidbody values aren't accessable by non-owner players
-                CurrentVel = VehicleRigidbody.velocity;
+                CurrentVel = VehicleRigidbody.linearVelocity;
                 Speed = CurrentVel.magnitude;
                 if (Piloting)
                 {
@@ -940,9 +940,9 @@ namespace SaccFlightAndVehicles
                         if (Speed < .2 && HasWheelColliders && ThrottleInput > 0)
                         {
                             if (ThrottleStrength < 0)
-                            { VehicleRigidbody.velocity = VehicleTransform.forward * -.25f; }
+                            { VehicleRigidbody.linearVelocity = VehicleTransform.forward * -.25f; }
                             else
-                            { VehicleRigidbody.velocity = VehicleTransform.forward * .25f; }
+                            { VehicleRigidbody.linearVelocity = VehicleTransform.forward * .25f; }
                         }
                     }
                 }
@@ -1020,8 +1020,8 @@ namespace SaccFlightAndVehicles
                 float DeltaTime = Time.fixedDeltaTime;
                 float RBMass = VehicleRigidbody.mass;
                 //lerp velocity toward 0 to simulate air friction
-                Vector3 VehicleVel = VehicleRigidbody.velocity;
-                VehicleRigidbody.velocity = Vector3.Lerp(VehicleVel, FinalWind * StillWindMulti, ((((AirFriction) * ExtraDrag)) * 90) * DeltaTime);
+                Vector3 VehicleVel = VehicleRigidbody.linearVelocity;
+                VehicleRigidbody.linearVelocity = Vector3.Lerp(VehicleVel, FinalWind * StillWindMulti, ((((AirFriction) * ExtraDrag)) * 90) * DeltaTime);
                 //apply thrust
                 VehicleRigidbody.AddForceAtPosition(Thrust * RBMass, ThrustPoint.position, ForceMode.Force);//deltatime is built into ForceMode.Force
                                                                                                             //apply yawing using yaw moment
@@ -1173,19 +1173,19 @@ namespace SaccFlightAndVehicles
                 if (Asleep) { WakeUp(); }
                 if (!UsingManualSync)
                 {
-                    VehicleRigidbody.drag = 0;
-                    VehicleRigidbody.angularDrag = 0;
+                    VehicleRigidbody.linearDamping = 0;
+                    VehicleRigidbody.angularDamping = 0;
                 }
             }
         }
         public void SetRespawnPos()
         {
-            VehicleRigidbody.drag = 0;
-            VehicleRigidbody.angularDrag = 0;
+            VehicleRigidbody.linearDamping = 0;
+            VehicleRigidbody.angularDamping = 0;
             Thrust = Vector3.zero;
             Yawing = Vector3.zero;
             VehicleRigidbody.angularVelocity = Vector3.zero;
-            VehicleRigidbody.velocity = Vector3.zero;
+            VehicleRigidbody.linearVelocity = Vector3.zero;
             if (InEditor || UsingManualSync)
             {
                 VehicleTransform.localPosition = EntityControl.Spawnposition;
@@ -1216,7 +1216,7 @@ namespace SaccFlightAndVehicles
             PlayerThrottle = 0;//for editor test mode
             EngineOutput = 0;//^
             VehicleRigidbody.angularVelocity = Vector3.zero;
-            VehicleRigidbody.velocity = Vector3.zero;
+            VehicleRigidbody.linearVelocity = Vector3.zero;
             Health = FullHealth;
             SetRespawnPos();
             EntityControl.SendEventToExtensions("SFEXT_O_MoveToSpawn");
@@ -1636,8 +1636,8 @@ namespace SaccFlightAndVehicles
             }
             if (!UsingManualSync)
             {
-                VehicleRigidbody.drag = 0;
-                VehicleRigidbody.angularDrag = 0;
+                VehicleRigidbody.linearDamping = 0;
+                VehicleRigidbody.angularDamping = 0;
             }
             SetupGCalcValues();
         }
@@ -1646,8 +1646,8 @@ namespace SaccFlightAndVehicles
             IsOwner = false;
             if (!UsingManualSync)
             {
-                VehicleRigidbody.drag = 9999;
-                VehicleRigidbody.angularDrag = 9999;
+                VehicleRigidbody.linearDamping = 9999;
+                VehicleRigidbody.angularDamping = 9999;
             }
         }
         public void SFEXT_O_PilotEnter()
@@ -1663,7 +1663,7 @@ namespace SaccFlightAndVehicles
             if (EntityControl._dead) { Health = FullHealth; }//dead is true for the first 5 seconds after spawn, this might help with spontaneous explosions
 
             //hopefully prevents explosions when you enter the vehicle
-            VehicleRigidbody.velocity = CurrentVel;
+            VehicleRigidbody.linearVelocity = CurrentVel;
             AllGs = 0;
             LastFrameVel = CurrentVel;
             if (EngineOnOnEnter && Fuel > 0 && !_PreventEngineToggle)
@@ -1753,7 +1753,7 @@ namespace SaccFlightAndVehicles
             float gustz = TimeGustiness + (VehicleTransform.position.z * WindTurbulanceScale);
             FinalWind = Vector3.Normalize(new Vector3((Mathf.PerlinNoise(gustx + 9000, gustz) - .5f), /* (Mathf.PerlinNoise(gustx - 9000, gustz - 9000) - .5f) */0, (Mathf.PerlinNoise(gustx, gustz + 9999) - .5f))) * WindGustStrength;
             FinalWind = (FinalWind + Wind);
-            AirVel = VehicleRigidbody.velocity - (FinalWind * StillWindMulti);
+            AirVel = VehicleRigidbody.linearVelocity - (FinalWind * StillWindMulti);
             AirSpeed = AirVel.magnitude;
         }
         public Vector2 UnpackThrottles(float Throttle)

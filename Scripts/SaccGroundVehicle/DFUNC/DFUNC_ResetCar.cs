@@ -79,12 +79,12 @@ namespace SaccFlightAndVehicles
         {
             Rigidbody rb = EntityControl.GetComponent<Rigidbody>();
             if (Time.time - RespawnTime < ResetMinDelay ||
-                rb.velocity.magnitude > AllowRespawnSpeed
+                rb.linearVelocity.magnitude > AllowRespawnSpeed
             ) { return; }
             RespawnTime = Time.time;
             if (StopCarOnReset)
             {
-                if (rb) { rb.velocity = Vector3.zero; }
+                if (rb) { rb.linearVelocity = Vector3.zero; }
             }
             if (StopRotatingOnReset)
             {

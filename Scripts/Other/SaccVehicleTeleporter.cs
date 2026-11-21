@@ -49,13 +49,13 @@ namespace SaccFlightAndVehicles
                 {
                     Quaternion RotDif = TeleportPoint.rotation * Quaternion.Inverse(transform.rotation);
                     otherSE.transform.rotation = RotDif * otherSE.transform.rotation;
-                    otherRB.velocity = RotDif * otherRB.velocity;
+                    otherRB.linearVelocity = RotDif * otherRB.linearVelocity;
                 }
                 else
                 {
                     otherSE.transform.rotation = TeleportPoint.rotation;
-                    var speed = otherRB.velocity.magnitude;
-                    otherRB.velocity = TeleportPoint.forward * speed;
+                    var speed = otherRB.linearVelocity.magnitude;
+                    otherRB.linearVelocity = TeleportPoint.forward * speed;
                 }
             }
             if (SetAngVelZero)

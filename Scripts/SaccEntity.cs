@@ -1295,7 +1295,7 @@ namespace SaccFlightAndVehicles
                 Rigidbody rb = GetComponent<Rigidbody>();
                 if (rb)
                 {
-                    rb.velocity = Vector3.zero;
+                    rb.linearVelocity = Vector3.zero;
                     rb.angularVelocity = Vector3.zero;//editor needs this
                     rb.position = transform.position;
                     rb.rotation = transform.rotation;
