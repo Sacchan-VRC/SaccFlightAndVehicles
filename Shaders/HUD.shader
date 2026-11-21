@@ -1,18 +1,42 @@
-Shader "SaccFlight/HUDStencil" {
-    Properties{
-        [HDR] _Color ("Color", Color) = (0.5,0.5,0.5,0.0)
-        _Brightness("Brightness", Range(0,1)) = 1
+Shader "SaccFlight/HUDStencil"
+{
+    Properties
+    {
+		[HDR] _Color ("Tint", Color) = (1,1,1,1)
+		_Brightness("Brightness", Range(0,1)) = 1
+		_Stencil ("Stencil Reference Value", Integer) = 1
+    	[Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comparison", int) = 3
+		_StencilReadMask ("Stencil Read Mask", int) = 255
+		_StencilWriteMask ("Stencil Write Mask", int) = 255
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull Mode", int) = 2
+		[ToggleUI] _ZWrite("ZWrite", Int) = 0
+		[Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("ZTest", Int) = 0
     }
-    SubShader{
-        Tags {"Queue"="Transparent+2000" "RenderType"="Transparent" }
-        ZTest Off
-        Blend SrcAlpha One
-        
-        Stencil{
-            Ref 1
-            Comp equal
-            Pass Keep
+
+    SubShader
+    {
+		Tags
+		{ 
+			"Queue"="Transparent+2000" 
+			"IgnoreProjector"="True" 
+			"RenderType"="Transparent"
+			"CanUseSpriteAtlas"="True"
+		}
+
+        Stencil
+        {
+            Ref [_Stencil]
+            Comp [_StencilComp]
+            WriteMask [_StencilWriteMask]
+			ReadMask [_StencilReadMask]
         }
+
+    	Cull [_Cull]
+        Lighting Off
+        ZWrite [_ZWrite]
+        ZTest [_ZTest]
+        Blend SrcAlpha One
+
         Pass
         {
             CGPROGRAM

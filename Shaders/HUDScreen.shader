@@ -3,17 +3,30 @@ Shader "SaccFlight/HUDScreen"
     Properties
     {
         _Color ("Color", Color) = (1,1,1,1)
+		_Stencil ("Stencil Reference Value", Integer) = 1
+    	[Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comparison", int) = 8
+		[Enum(UnityEngine.Rendering.StencilOp)] _StencilOp ("Stencil Operation", int) = 2
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull Mode", int) = 2
+		_StencilReadMask ("Stencil Read Mask", int) = 255
+		_StencilWriteMask ("Stencil Write Mask", int) = 255
+		[ToggleUI] _ZWrite("ZWrite", Int) = 0
+		[Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("ZTest", Int) = 0
     }
     SubShader
     {
         Tags { "RenderType"="Transparent" "Queue"="Transparent"}
         Blend DstColor Zero
-        ZWrite OFF
+    	Cull [_Cull]
+        Lighting Off
+        ZWrite [_ZWrite]
+        ZTest [_ZTest]
 
         Stencil{
-            Ref 1
-            Comp always
-            Pass replace
+            Ref [_Stencil]
+            Comp [_StencilComp]
+            WriteMask [_StencilWriteMask]
+			ReadMask [_StencilReadMask]
+            Pass [_StencilOp]
         }
 
         Pass

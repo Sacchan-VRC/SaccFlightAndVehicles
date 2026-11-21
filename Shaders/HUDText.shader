@@ -3,13 +3,14 @@ Shader "SaccFlight/HUDText"
 	Properties
 	{
 		[HDR] _Color ("Tint", Color) = (1,1,1,1)
-		_StencilComp ("Stencil Comparison", Float) = 3
-		_Stencil ("Stencil ID", Float) = 1
-		_StencilOp ("Stencil Operation", Float) = 1
-		_StencilWriteMask ("Stencil Write Mask", Float) = 1
-		_StencilReadMask ("Stencil Read Mask", Float) = 1
-		_ColorMask ("Color Mask", Float) = 15
 		_Brightness("Brightness", Range(0,1)) = 1
+		_Stencil ("Stencil Reference Value", Integer) = 1
+    	[Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comparison", int) = 1
+		_StencilReadMask ("Stencil Read Mask", int) = 255
+		_StencilWriteMask ("Stencil Write Mask", int) = 255
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull Mode", int) = 2
+		[ToggleUI] _ZWrite("ZWrite", Int) = 0
+		[Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("ZTest", Int) = 0
 	}
 
 	SubShader
@@ -26,15 +27,15 @@ Shader "SaccFlight/HUDText"
 		{
 			Ref [_Stencil]
 			Comp [_StencilComp]
-			Pass [_StencilOp] 
+            WriteMask [_StencilWriteMask]
 			ReadMask [_StencilReadMask]
 			WriteMask [_StencilWriteMask]
 		}
 
-		Cull Off
+    	Cull [_Cull]
 		Lighting Off
-		ZWrite Off
-		ZTest Off
+        ZWrite [_ZWrite]
+        ZTest [_ZTest]
 		Blend SrcAlpha One
 
 		Pass

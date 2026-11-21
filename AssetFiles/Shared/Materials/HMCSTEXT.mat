@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: HMCSTEXT
-  m_Shader: {fileID: 4800000, guid: 73bdd720666d41040aa8fa9eca008a6d, type: 3}
+  m_Shader: {fileID: 4800000, guid: e5a014a3e0d89c747b6eaef9dc584324, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -59,11 +59,13 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
-    m_Ints: []
+    m_Ints:
+    - _Stencil: 3
     m_Floats:
     - _Brightness: 1
     - _BumpScale: 1
     - _ColorMask: 15
+    - _Cull: 2
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -80,11 +82,13 @@ Material:
     - _Stencil: 1
     - _StencilComp: 3
     - _StencilOp: 1
-    - _StencilReadMask: 1
+    - _StencilReadMask: 4
     - _StencilWriteMask: 1
     - _UVSec: 0
-    - _ZWrite: 1
+    - _ZTest: 0
+    - _ZWrite: 0
     m_Colors:
     - _Color: {r: 0, g: 1, b: 0, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
